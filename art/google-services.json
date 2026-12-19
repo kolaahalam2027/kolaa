@@ -1,0 +1,19 @@
+{
+  "project_info": {
+    "project_number": "1093729974076",
+    "project_id": "kolaa-ca78e",
+    "storage_bucket": "kolaa-ca78e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1093729974076:android:994f27c3424e309aeb9039",
+        "android_client_info": { "package_name": "com.kolaahalam.kolaa" }
+      },
+      "oauth_client": [],
+      "api_key": [ { "current_key": "AIzaSyB6mSREo3dYkCnxJmBIFc0cBheRd1QRjSU" } ],
+      "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+    }
+  ],
+  "configuration_version": "1"
+}

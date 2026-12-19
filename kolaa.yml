@@ -1,0 +1,111 @@
+# Builds the Kolaa app on every change:
+#  • the Android app (Kolaa.apk) for Android 15 and above
+#  • the iPhone / web app, published on GitHub Pages together with Kolaa.apk
+name: Build Kolaa
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: kolaa
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KOLAA_VERSION_CODE: ${{ github.run_number }}
+      KOLAA_VERSION_NAME: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libcairo2 >/dev/null
+          pip install -q pillow numpy cairocffi
+          npm ci
+
+      - name: Kolaa pictures and sounds
+        run: |
+          python art/build_art.py
+          python art/sounds.py art/out/sounds
+          for f in art/out/sounds/*.wav; do ffmpeg -loglevel error -y -i "$f" -b:a 96k "${f%.wav}.mp3"; done
+
+      - name: Build the app shell
+        run: node build.mjs
+
+      - name: Android project
+        run: |
+          npx cap add android
+          python art/android_setup.py
+          npx cap sync android
+
+      - name: Release signing key
+        env:
+          KS: ${{ secrets.KOLAA_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/kolaa.jks"
+            echo "KOLAA_KEYSTORE_FILE=$RUNNER_TEMP/kolaa.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No KOLAA_KEYSTORE_B64 secret: building a debug-signed APK (fine for testing; set the secret so updates install over the old app)."
+          fi
+
+      - name: Build Kolaa.apk
+        working-directory: android
+        env:
+          KOLAA_KEYSTORE_PASSWORD: ${{ secrets.KOLAA_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ -n "$KOLAA_KEYSTORE_FILE" ]; then
+            ./gradlew --no-daemon assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk ../dist/Kolaa.apk
+          else
+            ./gradlew --no-daemon assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk ../dist/Kolaa.apk
+          fi
+          ls -la ../dist/Kolaa.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kolaa-apk
+          path: dist/Kolaa.apk
+
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4
