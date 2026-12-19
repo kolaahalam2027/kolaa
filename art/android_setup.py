@@ -84,7 +84,7 @@ edit(man, '''    <uses-permission android:name="android.permission.INTERNET" />'
 
 g = f'{APP}/build.gradle'
 edit(g, '''        versionCode 1
-        versionName "1.0"''', '''        versionCode (System.getenv("KOLAA_VERSION_CODE") ?: "1") as Integer
+        versionName "1.0"''', '''        versionCode Integer.parseInt(System.getenv("KOLAA_VERSION_CODE") ?: "1")
         versionName System.getenv("KOLAA_VERSION_NAME") ?: "1.0"''')
 edit(g, '''    buildTypes {
         release {''', '''    signingConfigs {
