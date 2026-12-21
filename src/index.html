@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+  // Android app: Android itself keeps the page between the status bar and the navigation bar (same on every phone).
+  try { if (window.Capacitor && Capacitor.getPlatform && Capacitor.getPlatform() === 'android') {
+    document.querySelector('meta[name=viewport]').setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no');
+    document.documentElement.classList.add('native-android'); } } catch (e) {}
+</script>
 <meta name="theme-color" content="#1B2B42">
 <meta name="color-scheme" content="light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -31,8 +37,9 @@
   /* — the help desk, full screen inside the safe area — */
   #app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--navy)}
   #app .top{height:var(--sat);background:var(--navy);flex:none}
-  #app .bot{height:var(--sab);background:#fff;flex:none}
-  #desk{flex:1;width:100%;border:0;display:block;background:var(--cream);opacity:0;transition:opacity .45s ease;padding-left:var(--sal);padding-right:var(--sar)}
+  #app .bot{height:var(--sab);background:#FAF7E6;flex:none;transition:background .3s}
+  html.native-android #app .top, html.native-android #app .bot{height:0}
+  #desk{flex:1;width:100%;min-height:0;border:0;display:block;background:var(--cream);opacity:0;transition:opacity .45s ease;padding-left:var(--sal);padding-right:var(--sar)}
   #desk.ready{opacity:1}
 
   /* — splash — */
