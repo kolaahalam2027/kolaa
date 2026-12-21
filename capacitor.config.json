@@ -12,7 +12,7 @@
     "webContentsDebuggingEnabled": false
   },
   "plugins": {
-    "SystemBars": { "insetsHandling": "css", "style": "DARK", "initialViewportFitValueHint": "cover" },
+    "SystemBars": { "insetsHandling": "native", "style": "DARK", "initialViewportFitValueHint": "contain" },
     "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
   }
 }
