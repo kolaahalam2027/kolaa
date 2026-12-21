@@ -2,7 +2,7 @@
    Shows the live help desk full screen (so every update made there appears here at once),
    keeps the phone signed in, and rings Kolaa's chime for guest requests and escalations.
    Runs as the Android app (Capacitor) and as the iPhone / browser home-screen app (PWA). */
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, SystemBars, SystemBarsStyle, SystemBarType } from '@capacitor/core';
 import { EXEC_URL, FIREBASE, VAPID_KEY, APP_VERSION, APK_URL, SITE_URL } from './config.js';
 
 const native = Capacitor.isNativePlatform();
@@ -78,6 +78,7 @@ addEventListener('message', (e) => {
   else if (m.type === 'forget') { LS.set('key', null); S.signedIn = false; $('#pill').classList.remove('show'); }
   else if (m.type === 'signedin') { S.signedIn = true; offerAlerts(); }
   else if (m.type === 'askPush') showAlertsSheet();
+  else if (m.type === 'chrome' && /^#[0-9a-f]{6}$/i.test(m.bottom || '')) document.querySelector('#app .bot').style.background = m.bottom;
   else if (m.type === 'exit' && native) import('@capacitor/app').then(({ App }) => App.minimizeApp()).catch(() => {});
 });
 
@@ -209,6 +210,7 @@ async function nativeAlerts(ask) {
   if (p.receive !== 'granted' && ask) p = await PushNotifications.requestPermissions();
   if (p.receive !== 'granted') { if (S.signedIn) $('#pill').classList.add('show'); return false; }
   await PushNotifications.register();
+  $('#pill').classList.remove('show');
   return true;
 }
 
@@ -245,8 +247,11 @@ if (native) {
     App.addListener('backButton', () => { if ($('#sheet').classList.contains('show')) return closeSheet(); toPage({ type: 'back' }); });
     App.addListener('resume', () => toPage({ type: 'wake' }));
   });
-  nativeAlerts(false);
-  checkUpdate();   // listeners first, so a tap on a notification that launched the app opens that request
+  // light icons on the navy status bar, dark icons on the cream navigation bar
+  SystemBars.setStyle({ style: SystemBarsStyle.Dark, bar: SystemBarType.StatusBar }).catch(() => {});
+  SystemBars.setStyle({ style: SystemBarsStyle.Light, bar: SystemBarType.NavigationBar }).catch(() => {});
+  nativeAlerts(false);   // listeners first, so a tap on a notification that launched the app opens that request
+  checkUpdate();
   import('@capacitor/device').then(({ Device }) => Device.getInfo()).then((i) => { S.model = [i.manufacturer, i.model].filter(Boolean).join(' ') + ' · Android ' + (i.osVersion || ''); }).catch(() => {});
 }
 if (TEST) window.__kolaa = { foreground, showAlertsSheet, showInstallIOS, showInstallAndroid };
