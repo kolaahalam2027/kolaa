@@ -70,6 +70,18 @@ edit(f'{R}/values/styles.xml', '''        <item name="android:background">@drawa
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>''')
 
+# Window behind the status bar (navy) and the gesture/navigation bar (cream), so no white strips appear
+open(f'{R}/drawable/kolaa_window_bg.xml', 'w').write('''<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="#1B2B42" /></item>
+    <item android:gravity="bottom" android:height="72dp"><color android:color="#FAF7E6" /></item>
+</layer-list>
+''')
+edit(f'{R}/values/styles.xml', '''        <item name="android:background">@null</item>
+    </style>''', '''        <item name="android:background">@null</item>
+        <item name="android:windowBackground">@drawable/kolaa_window_bg</item>
+    </style>''')
+
 man = f'{APP}/src/main/AndroidManifest.xml'
 edit(man, 'android:allowBackup="true"', 'android:allowBackup="false"')
 edit(man, '''        <provider''', '''        <!-- Kolaa notifications: status-bar glyph, accent colour and the default (requests) channel -->
