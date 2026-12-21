@@ -3,6 +3,8 @@ and per-event Kolaa pose pictures used as the notification thumbnail."""
 import os, json, base64, io, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import glyph
+import fix_horn
+fix_horn.run()          # full right horn (no-op once fixed)
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
@@ -21,10 +23,16 @@ def bg_cream(n):
     return Image.fromarray((c0 * (1 - t) + c1 * t).astype(np.uint8), 'RGB').convert('RGBA')
 
 
+BUST_H = 254   # horns (full right tip) down to the top of the bandana
+
 def bust(width):
-    b = K.crop((0, 0, K.width, 238))
+    b = K.crop((0, 0, K.width, BUST_H))
     f = width / b.width
     b = b.resize((round(b.width * f), round(b.height * f)), Image.LANCZOS)
+    # soft fade at the bottom so the bust doesn't end in a hard cut line
+    a = np.array(b.getchannel('A')).astype(float); h = a.shape[0]; k = max(1, int(h * .16))
+    a[h - k:, :] *= np.linspace(1, 0, k)[:, None]
+    b.putalpha(Image.fromarray(a.clip(0, 255).astype(np.uint8), 'L'))
     if f > 1.2:
         b = b.filter(ImageFilter.UnsharpMask(radius=1.2, percent=60, threshold=2))
     return b
@@ -38,24 +46,40 @@ def place(im, b, x, y, n):
     im.alpha_composite(b, (x, y))
 
 
-def icon(n, scale=.92):
+def fit_in_circle(n, radius, cy=.5):
+    """Largest bust whose every visible pixel (both horn tips included) sits inside a circle of `radius`·n."""
+    lo, hi = .2, 1.0
+    for _ in range(18):
+        mid = (lo + hi) / 2
+        bb = bust(round(mid * n)); al = np.array(bb.getchannel('A')) > 40
+        ys, xs = np.nonzero(al)
+        x0 = (n - bb.width) / 2; y0 = cy * n - bb.height / 2
+        d = np.sqrt((xs + x0 - n / 2) ** 2 + (ys + y0 - cy * n) ** 2).max()
+        if d <= radius * n: lo = mid
+        else: hi = mid
+    bb = bust(round(lo * n))
+    return bb, round((n - bb.width) / 2), round(cy * n - bb.height / 2)
+
+
+def icon(n, radius=.46):
+    """Square / rounded / round launcher icons: whole head with both horns, never clipped by the phone's mask."""
     im = bg_cream(n)
-    b = bust(round(scale * n))
-    place(im, b, (n - b.width) // 2 + round(.01 * n), n - b.height, n)
+    bb, x, y = fit_in_circle(n, radius, .52)
+    place(im, bb, x, y, n)
     return im
 
 
-def maskable(n):
+def maskable(n):            # PWA maskable: safe zone = circle of radius 40%
     im = bg_cream(n)
-    b = bust(round(.76 * n))
-    place(im, b, (n - b.width) // 2, n - b.height, n)
+    bb, x, y = fit_in_circle(n, .38, .52)
+    place(im, bb, x, y, n)
     return im
 
 
-def fg(n):
+def fg(n):                  # Android adaptive foreground: visible circle ≈ 33% of the 108dp canvas
     im = Image.new('RGBA', (n, n), (0, 0, 0, 0))
-    b = bust(round(.70 * n))
-    place(im, b, (n - b.width) // 2, round(n * .86) - b.height, n)
+    bb, x, y = fit_in_circle(n, .30, .51)
+    place(im, bb, x, y, n)
     return im
 
 
