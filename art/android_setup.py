@@ -119,6 +119,8 @@ public class MainActivity extends BridgeActivity {
             return;
         }
         View frame = (View) bridge.getWebView().getParent();
+        // Behind the keyboard: the help desk's cream, so nothing dark shows while the keyboard slides in or out.
+        frame.setBackgroundColor(Color.rgb(250, 247, 230));
         ViewCompat.setOnApplyWindowInsetsListener(frame, (v, insets) -> {
             Insets bars = insets.getInsets(BARS);
             int keyboardHeight = insets.isVisible(KEYBOARD) ? insets.getInsets(KEYBOARD).bottom : 0;
