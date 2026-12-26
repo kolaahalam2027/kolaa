@@ -1,0 +1,86 @@
+Composition list
+LayerStack=0
+  Layer [138] com.kolaahalam.kolaa/com.kolaahalam.kolaa.MainActivity#138
+    visible reason= buffer=11733850652673 frame=411 color{< 0, 0, 0, 1 >}
+    bounds={0,0,2400,1080}
+    input{(0x0) canOccludePresentation touchCropId=127 touchableRegion={0,0,2400,1080}}
+  Layer [94] StatusBar#94
+    visible reason= buffer=3934190043154 frame=16 color{< 0, 0, 0, 1 >}
+    bounds={0,0,136,1080}
+    input{(NOT_FOCUSABLE | TRUSTED_OVERLAY) touchableRegion={0,0,136,1080}}
+  Layer [113] Taskbar#113
+    visible reason= buffer=5085241278490 frame=16 color{< 0, 0, 0, 1 >}
+    bounds={0,2337,2400,1080} toDisplayTransform={ tx=0.0000 ty=2337.0000 }
+    input{(NOT_FOCUSABLE | TRUSTED_OVERLAY | WATCH_OUTSIDE_TOUCH | SLIPPERY) touchableRegion={0,2337,2337,0}}
+  Layer [106] ScreenDecorOverlay#106
+--
+    bounds={0,0,136,1080}
+    input{(NOT_FOCUSABLE | TRUSTED_OVERLAY) touchableRegion={0,0,136,1080}}
+  Layer [138] com.kolaahalam.kolaa/com.kolaahalam.kolaa.MainActivity#138
+    visible reason= buffer=11733850652673 frame=411 color{< 0, 0, 0, 1 >}
+    bounds={0,0,2400,1080}
+    input{(0x0) canOccludePresentation touchCropId=127 touchableRegion={0,0,2400,1080}}
+  Layer [134] 6d16663 ActivityRecordInputSink com.kolaahalam.kolaa/.MainActivity#134
+    invisible reason=nothing to draw
+    bounds={-10800,-24000,24000,10800}
+    input{(NO_INPUT_CHANNEL | NOT_FOCUSABLE) replaceTouchableRegionWithCrop touchableRegion={-10799,-23999,24000,10800}}
+  Layer [120] ffec034 ActivityRecordInputSink com.google.android.apps.nexuslauncher/.NexusLauncherActivity#120
+    invisible reason=hidden by parent or layer flag
+    bounds={-10800,-24000,24000,10800}
+    input{(NO_INPUT_CHANNEL | NOT_VISIBLE | NOT_FOCUSABLE | NOT_TOUCHABLE) replaceTouchableRegionWithCrop touchableRegion={-10799,-23999,24000,10800}}
+  Layer [147] [Gesture Monitor] minus-one#147
+    invisible reason=hidden by parent or layer flag
+    bounds={-10800,-24000,24000,10800}
+    input{(NOT_VISIBLE | NOT_FOCUSABLE | TRUSTED_OVERLAY | SPY) replaceTouchableRegionWithCrop touchableRegion={-10799,-23999,24000,10800}}
+  Layer [67] com.android.systemui.wallpapers.ImageWallpaper#67
+--
+ │  │  │     │  │  │     └─ Dim layer#53
+ │  │  │     │  │  └─ Task=8#127
+ │  │  │     │  │     └─ ActivityRecord{e993fde u0 com.kolaahalam.kolaa/.MainActivity#128
+ │  │  │     │  │        ├─ 6d16663 ActivityRecordInputSink com.kolaahalam.kolaa/.MainActivity#134
+ │  │  │     │  │        ├─ 3639dfb com.kolaahalam.kolaa/com.kolaahalam.kolaa.MainActivity#137
+ │  │  │     │  │        │  ├─ com.kolaahalam.kolaa/com.kolaahalam.kolaa.MainActivity#138
+ │  │  │     │  │        │  └─ (Relative) ImeContainer#9 parent=128
+ │  │  │     │  │        │     └─ WindowToken{45dad60 type=2011 android.os.Binder@df42d63}#82
+ │  │  │     │  │        │        └─ Surface(name=f5c6363 InputMethod)/@0[...]mation-leash of insets_animation#143
+ │  │  │     │  │        │           └─ f5c6363 InputMethod#104
+ │  │  │     │  └─ Leaf:3:12#7
+ │  │  │     │     └─ WindowToken{e8d168 type=2038 android.os.BinderProxy@2f7a162}#50
+ │  │  │     │        └─ c6ddf4e ShellDropTarget#51
+ │  │  │     └─ ImePlaceholder:13:14#8
+ │  │  ├─ OneHanded:15:15#10
+ │  │  │  └─ FullscreenMagnification:15:15#11
+ │  │  │     └─ Leaf:15:15#12
+ │  │  │        └─ WindowToken{f5f093d type=2000 android.os.BinderProxy@5dceee7}#74
+--
+           Z |  Window Type |  Comp Type |  Transform |   Disp Frame (LTRB) |          Source Crop (LTRB) |     Frame Rate (Explicit) (Seamlessness) [Focused]
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ com.kolaahalam.kolaa/com.kolaahalam.kolaa.MainActivity#138
+           4 |            1 |     DEVICE |          0 |    0    0 1080 2400 |    0.0    0.0 1080.0 2400.0 |                                              [*]
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ StatusBar#94
+           5 |         2000 |     DEVICE |          0 |    0    0 1080  136 |    0.0    0.0 1080.0  136.0 |                                              [ ]
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Taskbar#113
+           6 |         2019 |     DEVICE |          0 |    0 2337 1080 2400 |    0.0    0.0 1080.0   63.0 |                                              [ ]
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ ScreenDecorOverlay#106
+          10 |         2024 |     DEVICE |          0 |    0    0 1080  136 |    0.0    0.0 1080.0  136.0 |                                              [ ]
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ ScreenDecorOverlayBottom#110
+--
+
+   5 Layers
+  - Output Layer 0x7cddc3079540(com.kolaahalam.kolaa/com.kolaahalam.kolaa.MainActivity#138)
+        Region visibleRegion (this=0x7cddc3079558, count=1)
+    [  0,   0, 1080, 2400]
+        Region visibleNonTransparentRegion (this=0x7cddc30795c0, count=1)
+    [  0,   0, 1080, 2400]
+        Region coveredRegion (this=0x7cddc3079628, count=2)
+    [  0,   0, 1080, 136]
+    [  0, 2326, 1080, 2400]
+        Region output visibleRegion (this=0x7cddc3079700, count=1)
+    [  0,   0, 1080, 2400]
+        Region shadowRegion (this=0x7cddc3079768, count=1)
+    [  0,   0,   0,   0]
+        Region outputSpaceBlockingRegionHint (this=0x7cddc3079800, count=1)

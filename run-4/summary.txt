@@ -1,0 +1,66 @@
+old: 71 frames over 28.2 s (1080x2400)
+  top000: 3 colour runs, 0 blinks, 1 runs after 6 s | 0.00s #E3E7F0 2.87s #212941 8.10s #000000
+  top040: 3 colour runs, 0 blinks, 1 runs after 6 s | 0.00s #E2E5EF 2.80s #1B293F 8.10s #000000
+  top080: 3 colour runs, 0 blinks, 1 runs after 6 s | 0.00s #E1E4EE 2.80s #19293F 8.10s #000000
+  top120: 3 colour runs, 0 blinks, 1 runs after 6 s | 0.00s #E0E3EE 2.80s #19293F 8.10s #000000
+  top220: 4 colour runs, 0 blinks, 2 runs after 6 s | 0.00s #DADEEA 2.80s #19293F 13.69s #1D2F4A 26.34s #353C38
+  bot020: 3 colour runs, 0 blinks, 1 runs after 6 s | 0.00s #0D0E17 2.87s #18283F 8.10s #000000
+  bot060: 3 colour runs, 0 blinks, 1 runs after 6 s | 0.00s #0D0E17 2.80s #19293F 8.10s #000000
+  bot100: 5 colour runs, 0 blinks, 3 runs after 6 s | 0.00s #0D0E17 2.80s #19293F 13.69s #121F31 25.90s #24303F 26.34s #D4D4C6
+  bot240: 5 colour runs, 0 blinks, 3 runs after 6 s | 0.00s #FFFFFF 2.80s #19293F 13.69s #132135 25.90s #273544 26.34s #EDECDD
+
+new: 99 frames over 31.9 s (1080x2400)
+  top000: 2 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #B7BBC1 2.95s #19293F
+  top040: 4 colour runs, 0 blinks, 2 runs after 6 s | 0.00s #C3C7CD 2.83s #19293F 8.34s #1D2F49 23.00s #19293F
+  top080: 4 colour runs, 0 blinks, 2 runs after 6 s | 0.00s #CDD1D9 2.83s #19293F 8.34s #1D2F49 23.00s #19293F
+  top120: 4 colour runs, 0 blinks, 2 runs after 6 s | 0.00s #D8DBE6 2.83s #19293F 8.34s #1E304C 23.00s #19293F
+  top220: 10 colour runs, 0 blinks, 6 runs after 6 s | 0.00s #DADFEA 2.59s #919AAA 2.70s #798594 2.83s #19293F 8.34s #1F324D 23.00s #343A36 25.41s #1F3852 25.76s #143F63 30.72s #485162 31.32s #525867
+  bot020: 5 colour runs, 0 blinks, 3 runs after 6 s | 0.00s #0D0E17 2.95s #19293F 8.34s #122032 22.83s #6B7376 23.00s #F6F5E4
+  bot060: 5 colour runs, 0 blinks, 3 runs after 6 s | 0.00s #0D0E17 2.83s #19293F 8.34s #122032 22.83s #6C7477 23.00s #F6F5E4
+  bot100: 5 colour runs, 0 blinks, 3 runs after 6 s | 0.00s #0D0E17 2.83s #19293F 8.34s #132032 22.83s #414C57 23.00s #F6F5E4
+  bot240: 7 colour runs, 0 blinks, 3 runs after 6 s | 0.00s #FFFFFF 2.59s #A7ADB5 2.70s #8B939D 2.83s #19293F 8.34s #142136 22.83s #404C57 23.00s #EEEDDE
+
+old_kb: 19 frames over 2.5 s (1080x2400)
+  top000: 1 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #000000
+  top040: 1 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #000000
+  top080: 1 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #000000
+  top120: 1 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #000101
+  top220: 1 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #343B38
+  bot020: 1 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #000000
+  bot060: 1 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #000000
+  bot100: 1 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #D5D6C8
+  bot240: 1 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #EEEDDD
+
+new_kb: 33 frames over 8.0 s (1080x2400)
+  top000: 1 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #1A2A40
+  top040: 1 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #1A2A40
+  top080: 1 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #19293F
+  top120: 1 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #1A2A40
+  top220: 2 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #2A3435 3.31s #FBFBF5
+  bot020: 2 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #F6F5E4 2.32s #F2F2EF
+  bot060: 3 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #F6F5E4 2.32s #FBFBF4 2.57s #EFEEF3
+  bot100: 3 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #F6F5E4 2.32s #F8F8F3 2.57s #EFEEF3
+  bot240: 3 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #EEEDDE 2.32s #FBFBF4 2.57s #EFEEFD
+
+old_resume: 13 frames over 2.4 s (1080x2400)
+  top000: 1 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #B7BBC1
+  top040: 1 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #C3C7CD
+  top080: 1 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #CDD1D9
+  top120: 1 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #D8DBE6
+  top220: 3 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #DADFEA 2.03s #17466D 2.32s #234865
+  bot020: 1 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #0D0E17
+  bot060: 1 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #0D0E17
+  bot100: 2 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #0D0E17 2.32s #D0D1C5
+  bot240: 4 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #FFFFFF 1.93s #DFE0D3 2.03s #E9E8D9 2.32s #F4F3E2
+
+new_resume: 16 frames over 2.1 s (1080x2400)
+  top000: 2 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #E3E7F0 1.42s #19293F
+  top040: 2 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #E2E5EF 1.42s #19293F
+  top080: 2 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #E1E4EE 1.42s #19293F
+  top120: 2 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #E0E3EE 1.42s #19293F
+  top220: 2 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #D9DEEB 1.42s #14466E
+  bot020: 2 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #0D0E17 1.42s #F6F5E4
+  bot060: 2 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #0D0E17 1.42s #F6F5E4
+  bot100: 2 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #0D0E17 1.42s #F6F5E4
+  bot240: 2 colour runs, 0 blinks, 0 runs after 6 s | 0.00s #FFFFFF 1.42s #F3F2E1
+
