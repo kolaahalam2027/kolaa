@@ -129,7 +129,7 @@ def analyse(name):
 
 
 report = ''
-for n in ['old', 'new', 'old_kb', 'new_kb']:
+for n in ['old', 'new', 'old_kb', 'new_kb', 'old_resume', 'new_resume']:
     try:
         report += analyse(n) + '\n'
     except Exception as e:      # keep going: the other recordings are still useful
