@@ -41,6 +41,15 @@ function unlockAudio() {
 addEventListener('pointerdown', unlockAudio, { once: true, capture: true });
 function ring(name) { const a = SND[name] || SND.kolaa_chime; try { a.currentTime = 0; a.muted = false; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} if (navigator.vibrate) navigator.vibrate(name === 'kolaa_alert' ? [90, 60, 90, 60, 160] : [60, 40, 60]); }
 
+/* ── Android: the page paints the strips behind the system bars, so their icons follow what is shown there ──
+   status bar: always navy → light icons (set once by the app). Navigation bar: navy splash → light gesture line,
+   cream help desk / "No connection" → dark gesture line. */
+let navDark = null;
+function navBar(dark) {
+  if (!native || navDark === dark) return; navDark = dark;
+  SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light, bar: SystemBarType.NavigationBar }).catch(() => {});
+}
+
 /* ── the help desk frame ── */
 const desk = $('#desk');
 const TEST = location.hostname === 'localhost' && new URLSearchParams(location.search).get('desk');   // local preview only
@@ -56,10 +65,10 @@ desk.addEventListener('load', () => { setTimeout(() => { if (!S.page) reveal(); 
 function reveal() {
   clearTimeout(slowTimer); clearTimeout(loadTimer);
   desk.classList.add('ready');
-  setTimeout(() => { $('#splash').classList.add('gone'); afterReveal(); }, 250);
+  setTimeout(() => { $('#splash').classList.add('gone'); navBar(false); afterReveal(); }, 250);
 }
-function showOffline() { $('#offline').classList.add('show'); $('#splash').classList.add('gone'); }
-$('#retry').onclick = () => { $('#splash').classList.remove('gone'); $('#loadmsg').textContent = 'Reconnecting…'; loadDesk(); };
+function showOffline() { $('#offline').classList.add('show'); $('#splash').classList.add('gone'); navBar(false); }
+$('#retry').onclick = () => { $('#splash').classList.remove('gone'); navBar(true); $('#loadmsg').textContent = 'Reconnecting…'; loadDesk(); };
 addEventListener('offline', () => { if (!S.page) showOffline(); });
 addEventListener('online', () => { if ($('#offline').classList.contains('show')) loadDesk(); });
 
@@ -78,7 +87,11 @@ addEventListener('message', (e) => {
   else if (m.type === 'forget') { LS.set('key', null); S.signedIn = false; $('#pill').classList.remove('show'); }
   else if (m.type === 'signedin') { S.signedIn = true; offerAlerts(); }
   else if (m.type === 'askPush') showAlertsSheet();
-  else if (m.type === 'chrome' && /^#[0-9a-f]{6}$/i.test(m.bottom || '')) document.querySelector('#app .bot').style.background = m.bottom;
+  else if (m.type === 'chrome' && /^#[0-9a-f]{6}$/i.test(m.bottom || '')) {
+    document.querySelector('#app .bot').style.background = m.bottom;
+    const n = parseInt(m.bottom.slice(1), 16), lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+    if ($('#splash').classList.contains('gone')) navBar(lum < 0.55);
+  }
   else if (m.type === 'exit' && native) import('@capacitor/app').then(({ App }) => App.minimizeApp()).catch(() => {});
 });
 
@@ -247,9 +260,7 @@ if (native) {
     App.addListener('backButton', () => { if ($('#sheet').classList.contains('show')) return closeSheet(); toPage({ type: 'back' }); });
     App.addListener('resume', () => toPage({ type: 'wake' }));
   });
-  // light icons on the navy status bar, dark icons on the cream navigation bar
-  SystemBars.setStyle({ style: SystemBarsStyle.Dark, bar: SystemBarType.StatusBar }).catch(() => {});
-  SystemBars.setStyle({ style: SystemBarsStyle.Light, bar: SystemBarType.NavigationBar }).catch(() => {});
+  navBar(true);   // light gesture line over the navy splash (the status bar keeps light icons throughout)
   nativeAlerts(false);   // listeners first, so a tap on a notification that launched the app opens that request
   checkUpdate();
   import('@capacitor/device').then(({ Device }) => Device.getInfo()).then((i) => { S.model = [i.manufacturer, i.model].filter(Boolean).join(' ') + ' · Android ' + (i.osVersion || ''); }).catch(() => {});

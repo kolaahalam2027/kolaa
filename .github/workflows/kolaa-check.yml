@@ -1,0 +1,118 @@
+# Checks a change to the Kolaa Android app on an Android 15 phone emulator before it is published:
+# builds the app from the pushed branch, then opens the live app (from the Kolaa web page) and the new one,
+# records the screen of each, and turns the recordings into a colour timeline of the strips behind the
+# status bar and the navigation bar (.github/phone_frames.py). Results: the "phone-check" artifact and the
+# screen-check branch (run-<number>/summary.txt, pictures and small videos).
+# Runs on pushes to any branch except main (main builds and publishes the app: kolaa.yml).
+name: Kolaa phone check
+
+on:
+  push:
+    branches-ignore: [main, screen-check]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kolaa-check
+  cancel-in-progress: true
+
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      KOLAA_VERSION_CODE: 9000
+      KOLAA_VERSION_NAME: check
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libcairo2 >/dev/null
+          pip install -q pillow numpy cairocffi
+          npm ci
+
+      - name: Kolaa pictures and sounds
+        run: |
+          python art/build_art.py
+          python art/sounds.py art/out/sounds
+          for f in art/out/sounds/*.wav; do ffmpeg -loglevel error -y -i "$f" -b:a 96k "${f%.wav}.mp3"; done
+
+      - name: Build the app shell
+        run: node build.mjs
+
+      - name: Android project
+        run: |
+          npx cap add android
+          python art/android_setup.py
+          npx cap sync android
+
+      - name: Build the app from this branch
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../new.apk
+
+      - name: The live app (to compare)
+        run: curl -fsSL -o old.apk https://kolaahalam2027.github.io/kolaa/Kolaa.apk || echo "::warning::live app not downloaded"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Open both apps on an Android 15 phone and record the screen
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: false
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: bash .github/phone-check.sh
+
+      - name: Colour timeline
+        if: always()
+        run: python .github/phone_frames.py out
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone-check
+          path: out
+
+      - name: Save the results on the screen-check branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          RUN="run-${GITHUB_RUN_NUMBER}"
+          mkdir -p "/tmp/res/$RUN"
+          cd out
+          cp -r *.txt *.csv *.jpg *.png small_*.mp4 "/tmp/res/$RUN/" 2>/dev/null || true
+          cd /tmp/res
+          echo "$RUN $(date -u +%FT%TZ) ${GITHUB_SHA}" > latest.txt
+          git init -q -b screen-check
+          git add -A
+          git -c user.name="Kolaa phone check" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Phone check $RUN"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" screen-check
