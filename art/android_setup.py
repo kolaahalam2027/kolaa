@@ -70,20 +70,126 @@ edit(f'{R}/values/styles.xml', '''        <item name="android:background">@drawa
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>''')
 
-# Window behind the status bar (navy) and the gesture/navigation bar (cream), so no white strips appear
-open(f'{R}/drawable/kolaa_window_bg.xml', 'w').write('''<?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item><color android:color="#1B2B42" /></item>
-    <item android:gravity="bottom" android:height="72dp"><color android:color="#FAF7E6" /></item>
-</layer-list>
-''')
+# The window is plain navy, the colour of the splash. It must be a colour, not a picture: Capacitor copies the theme's
+# window colour onto the screen when the app starts, and a picture there turned the strips behind the system bars
+# black and made them flicker.
 edit(f'{R}/values/styles.xml', '''        <item name="android:background">@null</item>
     </style>''', '''        <item name="android:background">@null</item>
-        <item name="android:windowBackground">@drawable/kolaa_window_bg</item>
+        <item name="android:windowBackground">@color/kolaa_navy</item>
     </style>''')
+
+# The page fills the whole screen, edge to edge, and paints the strips behind the status bar and the navigation bar
+# itself, from the sizes MainActivity sends it. So the web view keeps one size (it only gets shorter while the
+# keyboard is open) and every pixel on screen is drawn by the page: nothing at the top or bottom jumps or blinks.
+MAIN_ACTIVITY = r'''package com.kolaahalam.kolaa;
+
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.View;
+import android.webkit.WebView;
+import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.WebViewListener;
+import java.util.Locale;
+
+/**
+ * Kolaa fills the whole screen, edge to edge. The page paints the strip behind the status bar (navy) and the strip
+ * behind the navigation bar (navy on the splash, cream on the help desk) itself, using the sizes sent to it here as
+ * --kolaa-sat, --kolaa-sar, --kolaa-sab and --kolaa-sal. The web view keeps one size the whole time (it only gets
+ * shorter while the keyboard is open) and every pixel of the window is painted by the page, so nothing at the top
+ * or the bottom of the screen jumps, flashes or blinks.
+ */
+public class MainActivity extends BridgeActivity {
+
+    private static final int BARS = WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout();
+    private static final int KEYBOARD = WindowInsetsCompat.Type.ime();
+    private String safeArea = null;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // Light status-bar icons and gesture line over the navy splash; the page turns the gesture line dark when the
+        // cream help desk is showing. No grey scrim behind 3-button navigation: the page paints that strip itself.
+        EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));
+        if (bridge == null || bridge.getWebView() == null) {
+            return;
+        }
+        View frame = (View) bridge.getWebView().getParent();
+        ViewCompat.setOnApplyWindowInsetsListener(frame, (v, insets) -> {
+            Insets bars = insets.getInsets(BARS);
+            int keyboardHeight = insets.isVisible(KEYBOARD) ? insets.getInsets(KEYBOARD).bottom : 0;
+            // The only size change the web view ever gets: it ends above the keyboard while someone types.
+            if (v.getPaddingBottom() != keyboardHeight) {
+                v.setPadding(0, 0, 0, keyboardHeight);
+            }
+            float density = getResources().getDisplayMetrics().density;
+            String area = String.format(
+                Locale.US,
+                "%dpx %dpx %dpx %dpx",
+                css(bars.top, density),
+                css(bars.right, density),
+                keyboardHeight > 0 ? 0 : css(bars.bottom, density),
+                css(bars.left, density)
+            );
+            if (!area.equals(safeArea)) {
+                safeArea = area;
+                sendSafeArea();
+            }
+            // The page places itself with the --kolaa-* sizes, so the web view must not inset anything a second time.
+            return new WindowInsetsCompat.Builder(insets)
+                .setInsets(BARS, Insets.NONE)
+                .setInsets(KEYBOARD, Insets.NONE)
+                .setVisible(KEYBOARD, false)
+                .build();
+        });
+        bridge.addWebViewListener(
+            new WebViewListener() {
+                @Override
+                public void onPageCommitVisible(WebView view, String url) {
+                    sendSafeArea();
+                }
+
+                @Override
+                public void onPageLoaded(WebView view) {
+                    sendSafeArea();
+                }
+            }
+        );
+    }
+
+    /** Physical pixels to CSS pixels, rounded up like Chromium does for env(safe-area-inset-*). */
+    private static int css(int px, float density) {
+        return (int) Math.ceil(px / density);
+    }
+
+    private void sendSafeArea() {
+        if (safeArea == null || bridge == null) {
+            return;
+        }
+        String[] s = safeArea.split(" ");
+        bridge.eval(
+            "(function(r){r.setProperty('--kolaa-sat','" + s[0] + "');r.setProperty('--kolaa-sar','" + s[1] +
+                "');r.setProperty('--kolaa-sab','" + s[2] + "');r.setProperty('--kolaa-sal','" + s[3] +
+                "');})(document.documentElement.style);",
+            null
+        );
+    }
+}
+'''
+mains = [os.path.join(d, f) for d, _, fs in os.walk(f'{APP}/src/main/java') for f in fs if f == 'MainActivity.java']
+if len(mains) != 1 or os.path.relpath(mains[0], f'{APP}/src/main/java') != os.path.join('com', 'kolaahalam', 'kolaa', 'MainActivity.java'):
+    sys.exit(f'android_setup: expected one MainActivity.java in com/kolaahalam/kolaa, found {mains}')
+open(mains[0], 'w', encoding='utf-8').write(MAIN_ACTIVITY)
 
 man = f'{APP}/src/main/AndroidManifest.xml'
 edit(man, 'android:allowBackup="true"', 'android:allowBackup="false"')
+# keyboard: the page resizes itself above it (see MainActivity) instead of Android panning the whole screen
+edit(man, '''            android:launchMode="singleTask"''', '''            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"''')
 edit(man, '''        <provider''', '''        <!-- Kolaa notifications: status-bar glyph, accent colour and the default (requests) channel -->
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_kolaa" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/kolaa_gold" />
